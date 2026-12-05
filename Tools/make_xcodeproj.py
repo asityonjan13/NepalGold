@@ -30,6 +30,9 @@ def group(name, children):
 APP_DIR = "iOS/App" if IOS else "App"
 # The iPhone widget compiles the same Swift as the Mac one, with its own Info.plist.
 refs = {d: {p: fileref(p) for p in sorted(glob.glob(f"{d}/*"))} for d in ("Shared", APP_DIR, "Widget")}
+ASSETS = "App/Assets.xcassets"  # the app icon, used by both platforms
+if ASSETS not in refs[APP_DIR]:
+    refs[APP_DIR][ASSETS] = fileref(ASSETS)
 app_product = new('isa = PBXFileReference; explicitFileType = wrapper.application; path = NepalGold.app; sourceTree = BUILT_PRODUCTS_DIR;')
 ext_product = new('isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = NepalGoldWidget.appex; sourceTree = BUILT_PRODUCTS_DIR;')
 products = new(f'isa = PBXGroup; name = Products; sourceTree = "<group>"; children = {lst([app_product, ext_product])};')
@@ -75,8 +78,11 @@ proxy = new(f"isa = PBXContainerItemProxy; containerPortal = {project_id}; proxy
 dep = new(f"isa = PBXTargetDependency; target = {ext}; targetProxy = {proxy};")
 embed_file = new(f"isa = PBXBuildFile; fileRef = {ext_product}; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }};")
 embed = new(f'isa = PBXCopyFilesBuildPhase; name = "Embed Extensions"; dstPath = ""; dstSubfolderSpec = 13; files = {lst([embed_file])};')
+icon_file = new(f"isa = PBXBuildFile; fileRef = {refs[APP_DIR][ASSETS]};")
+resources = new(f"isa = PBXResourcesBuildPhase; files = {lst([icon_file])};")
 app = target("NepalGold", APP_DIR, app_product, "com.apple.product-type.application",
-             BUNDLE, f"{APP_DIR}/Info.plist", "NepalGold.entitlements", [embed], [dep], {})
+             BUNDLE, f"{APP_DIR}/Info.plist", "NepalGold.entitlements", [resources, embed], [dep],
+             {"ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"})
 
 platform = ({"SDKROOT": "iphoneos", "IPHONEOS_DEPLOYMENT_TARGET": "17.0"} if IOS
             else {"SDKROOT": "macosx", "MACOSX_DEPLOYMENT_TARGET": "14.0"})
