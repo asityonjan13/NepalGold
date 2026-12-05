@@ -1,5 +1,7 @@
 import Foundation
+#if os(macOS)
 import Security
+#endif
 
 struct GoldCache: Codable {
     var rates: GoldRates?
@@ -18,11 +20,16 @@ enum GoldStore {
     /// Read from the signature, because macOS requires a team-prefixed name. Opening a
     /// group the signature does not grant makes macOS raise a privacy prompt.
     static let appGroup: String? = {
+        #if os(macOS)
         guard let task = SecTaskCreateFromSelf(nil),
               let value = SecTaskCopyValueForEntitlement(
                 task, "com.apple.security.application-groups" as CFString, nil)
         else { return nil }
         return (value as? [String])?.first
+        #else
+        // The iPhone build has no App Group: the app and widget each keep their own cache.
+        return nil
+        #endif
     }()
 
     private static var stores: [UserDefaults] {

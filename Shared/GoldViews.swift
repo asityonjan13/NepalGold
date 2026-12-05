@@ -13,6 +13,8 @@ struct GoldBackground: View {
 /// Left-hand column: the whole small widget, and half of the medium one.
 struct GoldSummaryView: View {
     let rates: GoldRates?
+    /// The widget's sync button; the app has its own refresh button.
+    var accessory: AnyView? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -25,6 +27,7 @@ struct GoldSummaryView: View {
                 .monospacedDigit()
                 .minimumScaleFactor(0.5)
                 .padding(.top, 2)
+                .invalidatableContent()
 
             Text("per tola")
                 .font(.system(size: 11))
@@ -35,11 +38,19 @@ struct GoldSummaryView: View {
 
             Spacer(minLength: 4)
 
-            Text("Fine Gold (24K)")
-                .font(.system(size: 12, weight: .semibold))
-            Text(footer)
-                .font(.system(size: 10))
-                .opacity(0.75)
+            HStack(alignment: .bottom, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Fine Gold (24K)")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(footer)
+                        .font(.system(size: 10))
+                        .opacity(0.75)
+                        .minimumScaleFactor(0.7)
+                        .invalidatableContent()
+                }
+                Spacer(minLength: 0)
+                accessory
+            }
         }
         .lineLimit(1)
         .foregroundStyle(.white)
@@ -108,10 +119,11 @@ struct GoldBreakdownView: View {
 
 struct GoldMediumView: View {
     let rates: GoldRates?
+    var accessory: AnyView? = nil
 
     var body: some View {
         HStack(spacing: 14) {
-            GoldSummaryView(rates: rates)
+            GoldSummaryView(rates: rates, accessory: accessory)
             GoldBreakdownView(rates: rates)
         }
     }

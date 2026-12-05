@@ -57,7 +57,7 @@ enum GoldFormat {
     static func updated(_ date: Date, now: Date = Date()) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = Calendar.current.isDate(date, inSameDayAs: now) ? "h:mm a" : "d MMM, h:mm a"
+        f.dateFormat = Calendar.current.isDate(date, inSameDayAs: now) ? "h:mm:ss a" : "d MMM, h:mm a"
         return f.string(from: date)
     }
 }
